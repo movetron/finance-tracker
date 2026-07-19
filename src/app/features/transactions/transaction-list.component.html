@@ -1,0 +1,70 @@
+<header class="page-header">
+  <h2>Операции</h2>
+  <p class="page-header__subtitle">Добавляйте и просматривайте доходы и расходы за месяц</p>
+</header>
+
+<app-transaction-form class="section" />
+
+<section class="section">
+  <div class="toolbar">
+    <div class="toolbar__filters">
+      <button
+        class="filter-chip"
+        [class.is-active]="filterType() === 'all'"
+        (click)="filterType.set('all')"
+      >
+        Все
+      </button>
+      <button
+        class="filter-chip"
+        [class.is-active]="filterType() === 'income'"
+        (click)="filterType.set('income')"
+      >
+        Доходы
+      </button>
+      <button
+        class="filter-chip"
+        [class.is-active]="filterType() === 'expense'"
+        (click)="filterType.set('expense')"
+      >
+        Расходы
+      </button>
+    </div>
+    <input
+      class="toolbar__search"
+      type="search"
+      placeholder="Поиск по комментарию…"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+  </div>
+
+  @if (filtered().length === 0) {
+    <p class="empty-state">
+      Записей не найдено — попробуйте изменить фильтр или добавьте первую операцию выше.
+    </p>
+  } @else {
+    <div class="tx-list">
+      @for (t of filtered(); track t.id) {
+        <div class="tx-row">
+          <span class="tx-row__icon">{{ categoryOf(t.categoryId)?.icon }}</span>
+          <div class="tx-row__info">
+            <span class="tx-row__category">{{ categoryOf(t.categoryId)?.name }}</span>
+            @if (t.note) {
+              <span class="tx-row__note">{{ t.note }}</span>
+            }
+          </div>
+          <span class="tx-row__date">{{ t.date }}</span>
+          <span
+            class="tx-row__amount"
+            [class.is-income]="t.type === 'income'"
+            [class.is-expense]="t.type === 'expense'"
+          >
+            {{ t.amount | ledgerAmount: t.type }}
+          </span>
+          <button class="tx-row__delete" (click)="remove(t.id)" aria-label="Удалить операцию">✕</button>
+        </div>
+      }
+    </div>
+  }
+</section>

@@ -1,0 +1,22 @@
+<div class="shell">
+  <aside class="ledger-cover">
+    <div class="ledger-cover__title">
+      <span class="ledger-cover__mark">Ⅎ</span>
+      <h1>Гроссбух</h1>
+      <p class="ledger-cover__subtitle">личный учёт финансов</p>
+    </div>
+
+    <nav class="ledger-cover__nav">
+      @for (item of navItems; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="is-active" class="nav-link">
+          <span class="nav-link__icon">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <main class="page">
+    <router-outlet />
+  </main>
+</div>

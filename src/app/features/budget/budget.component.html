@@ -1,0 +1,42 @@
+<header class="page-header">
+  <h2>Лимиты бюджета</h2>
+  <p class="page-header__subtitle">
+    Задайте месячный лимит по каждой категории — прогресс обновится автоматически по мере записи расходов
+  </p>
+</header>
+
+<div class="budget-list">
+  @for (row of rows(); track row.category.id) {
+    <div class="budget-card">
+      <div class="budget-card__header">
+        <span class="budget-card__name">{{ row.category.icon }} {{ row.category.name }}</span>
+        <label class="budget-card__limit">
+          <span>лимит</span>
+          <input
+            type="number"
+            min="0"
+            class="budget-card__input"
+            [value]="row.category.monthlyLimit || ''"
+            placeholder="без лимита"
+            (change)="updateLimit(row.category.id, $any($event.target).value)"
+          />
+          <span>₽</span>
+        </label>
+      </div>
+
+      @if (row.category.monthlyLimit > 0) {
+        <div class="progress" [class.is-over]="row.percent >= 100">
+          <div class="progress__fill" [style.width.%]="row.percent > 100 ? 100 : row.percent"></div>
+        </div>
+        <div class="budget-card__footer">
+          <span>{{ row.spent | ledgerAmount }} потрачено из {{ row.category.monthlyLimit | ledgerAmount }}</span>
+          <span [class.is-over]="row.percent >= 100">{{ row.percent }}%</span>
+        </div>
+      } @else {
+        <p class="budget-card__no-limit">
+          Потрачено {{ row.spent | ledgerAmount }} — лимит не задан
+        </p>
+      }
+    </div>
+  }
+</div>

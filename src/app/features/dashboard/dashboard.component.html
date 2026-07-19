@@ -1,0 +1,43 @@
+<header class="page-header">
+  <div class="month-nav">
+    <button class="month-nav__btn" (click)="previousMonth()" aria-label="Предыдущий месяц">‹</button>
+    <h2 class="month-nav__label">{{ monthLabel }}</h2>
+    <button class="month-nav__btn" (click)="nextMonth()" aria-label="Следующий месяц">›</button>
+  </div>
+</header>
+
+<section class="hero">
+  <span class="hero__label">Остаток за месяц</span>
+  <span class="hero__balance amount" [class.is-negative]="store.balance() < 0">
+    {{ store.balance() | ledgerAmount }}
+  </span>
+
+  <div class="hero__stats">
+    <div class="stat">
+      <span class="stat__label">Доходы</span>
+      <span class="stat__value is-income amount">{{ store.totalIncome() | ledgerAmount }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat__label">Расходы</span>
+      <span class="stat__value is-expense amount">{{ store.totalExpense() | ledgerAmount }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="breakdown">
+  <h3 class="breakdown__title">Расходы по категориям</h3>
+
+  @if (store.expenseByCategory().length === 0 || store.totalExpense() === 0) {
+    <p class="empty-state">За этот месяц расходов ещё нет.</p>
+  } @else {
+    @for (row of store.expenseByCategory(); track row.category.id) {
+      @if (row.spent > 0) {
+        <div class="ledger-row">
+          <span class="ledger-row__label">{{ row.category.icon }} {{ row.category.name }}</span>
+          <span class="ledger-row__leader"></span>
+          <span class="ledger-row__value">{{ row.spent | ledgerAmount }}</span>
+        </div>
+      }
+    }
+  }
+</section>

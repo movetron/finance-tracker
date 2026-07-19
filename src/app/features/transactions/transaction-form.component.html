@@ -1,0 +1,63 @@
+<form class="tx-form" [formGroup]="form" (ngSubmit)="submit()">
+  <div class="tx-form__type">
+    <button
+      type="button"
+      class="type-toggle"
+      [class.is-active]="type() === 'expense'"
+      (click)="setType('expense')"
+    >
+      Расход
+    </button>
+    <button
+      type="button"
+      class="type-toggle"
+      [class.is-active]="type() === 'income'"
+      (click)="setType('income')"
+    >
+      Доход
+    </button>
+  </div>
+
+  <div class="tx-form__row">
+    <label class="field">
+      <span class="field__label">Категория</span>
+      <select formControlName="categoryId" class="field__control">
+        <option value="" disabled>Выберите категорию</option>
+        @for (category of availableCategories(); track category.id) {
+          <option [value]="category.id">{{ category.icon }} {{ category.name }}</option>
+        }
+      </select>
+      @if (submitted && form.controls.categoryId.invalid) {
+        <span class="field__error">Выберите категорию</span>
+      }
+    </label>
+
+    <label class="field field--amount">
+      <span class="field__label">Сумма, ₽</span>
+      <input
+        class="field__control amount"
+        type="number"
+        formControlName="amount"
+        min="1"
+        placeholder="0"
+      />
+      @if (submitted && form.controls.amount.invalid) {
+        <span class="field__error">Укажите сумму больше 0</span>
+      }
+    </label>
+  </div>
+
+  <div class="tx-form__row">
+    <label class="field">
+      <span class="field__label">Комментарий</span>
+      <input class="field__control" type="text" formControlName="note" placeholder="Необязательно" />
+    </label>
+
+    <label class="field">
+      <span class="field__label">Дата</span>
+      <input class="field__control" type="date" formControlName="date" />
+    </label>
+  </div>
+
+  <button type="submit" class="tx-form__submit">Записать в гроссбух</button>
+</form>

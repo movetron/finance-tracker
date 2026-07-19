@@ -1,0 +1,94 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* Палитра: обложка бухгалтерской книги — глубокий зелёно-чёрный + состаренная бумага + сусальное золото */
+  --ink-900: #0d1f18;
+  --ink-800: #14291f;
+  --ink-700: #1c3527;
+  --paper: #ece4d3;
+  --paper-dim: #9fae9f;
+  --gold: #cf9d4f;
+  --gold-dim: rgba(207, 157, 79, 0.35);
+  --income: #6fbf8b;
+  --expense: #d97757;
+  --hairline: rgba(236, 228, 211, 0.14);
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink-900);
+  color: var(--paper);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin: 0;
+}
+
+.amount {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--gold-dim);
+}
+
+/* Сигнатурный элемент: пунктирная линия-«лидер» между подписью и суммой,
+   как в бумажных гроссбухах, где точки ведут взгляд от статьи к цифре. */
+.ledger-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ledger-row__label {
+  white-space: nowrap;
+}
+
+.ledger-row__leader {
+  flex: 1;
+  border-bottom: 2px dotted var(--gold-dim);
+  transform: translateY(-4px);
+  min-width: 12px;
+}
+
+.ledger-row__value {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
