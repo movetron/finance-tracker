@@ -60,6 +60,27 @@ export class TransactionStore {
 
   readonly balance = computed(() => this.totalIncome() - this.totalExpense());
 
+  /** Динамика баланса по дням текущего месяца — данные для линейного графика на дашборде. */
+  readonly dailyBalanceTrend = computed(() => {
+    const [year, month] = this.currentMonth().split('-').map(Number);
+    const daysInMonth = new Date(year, month, 0).getDate();
+    const deltaByDay = new Map<number, number>();
+
+    for (const t of this.monthTransactions()) {
+      const day = Number(t.date.slice(8, 10));
+      const delta = t.type === 'income' ? t.amount : -t.amount;
+      deltaByDay.set(day, (deltaByDay.get(day) ?? 0) + delta);
+    }
+
+    let running = 0;
+    const points: { day: number; balance: number }[] = [];
+    for (let day = 1; day <= daysInMonth; day++) {
+      running += deltaByDay.get(day) ?? 0;
+      points.push({ day, balance: running });
+    }
+    return points;
+  });
+
   /** Расходы по каждой категории за текущий месяц + процент от лимита. */
   readonly expenseByCategory = computed(() => {
     const month = this.monthTransactions().filter((t) => t.type === 'expense');
@@ -97,6 +118,13 @@ export class TransactionStore {
     this._categories.update((list) =>
       list.map((c) => (c.id === categoryId ? { ...c, monthlyLimit } : c))
     );
+  }
+
+  /** Сколько уже потрачено по категории за месяц конкретной транзакции — используется валидатором лимита в форме. */
+  spentInCategoryForMonth(categoryId: string, monthKey: string): number {
+    return this._transactions()
+      .filter((t) => t.categoryId === categoryId && t.type === 'expense' && isSameMonth(t.date, monthKey))
+      .reduce((sum, t) => sum + t.amount, 0);
   }
 
   goToPreviousMonth(): void {

@@ -1,43 +1,73 @@
-<header class="page-header">
-  <div class="month-nav">
-    <button class="month-nav__btn" (click)="previousMonth()" aria-label="Предыдущий месяц">‹</button>
-    <h2 class="month-nav__label">{{ monthLabel }}</h2>
-    <button class="month-nav__btn" (click)="nextMonth()" aria-label="Следующий месяц">›</button>
+<header class="mb-6">
+  <div class="flex items-center gap-4">
+    <button
+      class="h-8 w-8 rounded-md border border-hairline text-paper-dim transition-colors hover:border-gold hover:text-gold"
+      (click)="previousMonth()"
+      aria-label="Предыдущий месяц"
+    >
+      ‹
+    </button>
+    <h2 class="min-w-[160px] text-xl capitalize">{{ monthLabel }}</h2>
+    <button
+      class="h-8 w-8 rounded-md border border-hairline text-paper-dim transition-colors hover:border-gold hover:text-gold"
+      (click)="nextMonth()"
+      aria-label="Следующий месяц"
+    >
+      ›
+    </button>
   </div>
 </header>
 
-<section class="hero">
-  <span class="hero__label">Остаток за месяц</span>
-  <span class="hero__balance amount" [class.is-negative]="store.balance() < 0">
+<section class="mb-8 flex flex-col gap-1 rounded-ledger border border-hairline bg-ink-800 p-8 animate-rise">
+  <span class="text-sm text-paper-dim">Остаток за месяц</span>
+  <span
+    class="amount font-display text-4xl"
+    [class.text-gold]="store.balance() >= 0"
+    [class.text-expense]="store.balance() < 0"
+  >
     {{ store.balance() | ledgerAmount }}
   </span>
 
-  <div class="hero__stats">
-    <div class="stat">
-      <span class="stat__label">Доходы</span>
-      <span class="stat__value is-income amount">{{ store.totalIncome() | ledgerAmount }}</span>
+  <div class="mt-4 flex gap-10">
+    <div class="flex flex-col gap-0.5">
+      <span class="text-xs text-paper-dim">Доходы</span>
+      <span class="amount text-lg text-income">{{ store.totalIncome() | ledgerAmount }}</span>
     </div>
-    <div class="stat">
-      <span class="stat__label">Расходы</span>
-      <span class="stat__value is-expense amount">{{ store.totalExpense() | ledgerAmount }}</span>
+    <div class="flex flex-col gap-0.5">
+      <span class="text-xs text-paper-dim">Расходы</span>
+      <span class="amount text-lg text-expense">{{ store.totalExpense() | ledgerAmount }}</span>
     </div>
   </div>
 </section>
 
-<section class="breakdown">
-  <h3 class="breakdown__title">Расходы по категориям</h3>
+<section class="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+  <div class="rounded-ledger border border-hairline bg-ink-800 p-6">
+    <h3 class="mb-3 text-base font-medium">Расходы по категориям</h3>
+    @if (!hasExpenses()) {
+      <p class="text-sm text-paper-dim">За этот месяц расходов ещё нет.</p>
+    } @else {
+      <div class="h-56">
+        <app-chart type="doughnut" [data]="categoryChartData()" [options]="categoryChartOptions" />
+      </div>
 
-  @if (store.expenseByCategory().length === 0 || store.totalExpense() === 0) {
-    <p class="empty-state">За этот месяц расходов ещё нет.</p>
-  } @else {
-    @for (row of store.expenseByCategory(); track row.category.id) {
-      @if (row.spent > 0) {
-        <div class="ledger-row">
-          <span class="ledger-row__label">{{ row.category.icon }} {{ row.category.name }}</span>
-          <span class="ledger-row__leader"></span>
-          <span class="ledger-row__value">{{ row.spent | ledgerAmount }}</span>
-        </div>
-      }
+      <div class="mt-4">
+        @for (row of store.expenseByCategory(); track row.category.id) {
+          @if (row.spent > 0) {
+            <div class="ledger-row">
+              <span class="ledger-row__label">{{ row.category.icon }} {{ row.category.name }}</span>
+              <span class="ledger-row__leader"></span>
+              <span class="ledger-row__value">{{ row.spent | ledgerAmount }}</span>
+            </div>
+          }
+        }
+      </div>
     }
-  }
+  </div>
+
+  <div class="rounded-ledger border border-hairline bg-ink-800 p-6">
+    <h3 class="mb-3 text-base font-medium">Динамика баланса</h3>
+    <div class="h-64">
+      <app-chart type="line" [data]="balanceChartData()" [options]="balanceChartOptions" />
+    </div>
+  </div>
 </section>

@@ -1,21 +1,21 @@
-<header class="page-header">
-  <h2>Лимиты бюджета</h2>
-  <p class="page-header__subtitle">
+<header class="mb-6">
+  <h2 class="text-xl">Лимиты бюджета</h2>
+  <p class="mt-1 text-sm text-paper-dim">
     Задайте месячный лимит по каждой категории — прогресс обновится автоматически по мере записи расходов
   </p>
 </header>
 
-<div class="budget-list">
+<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
   @for (row of rows(); track row.category.id) {
-    <div class="budget-card">
-      <div class="budget-card__header">
-        <span class="budget-card__name">{{ row.category.icon }} {{ row.category.name }}</span>
-        <label class="budget-card__limit">
+    <div class="rounded-ledger border border-hairline bg-ink-800 p-5">
+      <div class="mb-3 flex items-center justify-between gap-3">
+        <span class="truncate">{{ row.category.icon }} {{ row.category.name }}</span>
+        <label class="flex items-center gap-1.5 text-xs text-paper-dim">
           <span>лимит</span>
           <input
             type="number"
             min="0"
-            class="budget-card__input"
+            class="amount w-24 rounded-md border border-hairline bg-ink-900 px-2 py-1 text-sm text-paper focus:border-gold focus:outline-none"
             [value]="row.category.monthlyLimit || ''"
             placeholder="без лимита"
             (change)="updateLimit(row.category.id, $any($event.target).value)"
@@ -25,15 +25,20 @@
       </div>
 
       @if (row.category.monthlyLimit > 0) {
-        <div class="progress" [class.is-over]="row.percent >= 100">
-          <div class="progress__fill" [style.width.%]="row.percent > 100 ? 100 : row.percent"></div>
+        <div class="h-2 overflow-hidden rounded-full bg-ink-900">
+          <div
+            class="h-full rounded-full transition-all"
+            [class.bg-gold]="row.percent < 100"
+            [class.bg-expense]="row.percent >= 100"
+            [style.width.%]="row.percent > 100 ? 100 : row.percent"
+          ></div>
         </div>
-        <div class="budget-card__footer">
+        <div class="mt-2 flex items-center justify-between text-xs text-paper-dim">
           <span>{{ row.spent | ledgerAmount }} потрачено из {{ row.category.monthlyLimit | ledgerAmount }}</span>
-          <span [class.is-over]="row.percent >= 100">{{ row.percent }}%</span>
+          <span [class.text-expense]="row.percent >= 100">{{ row.percent }}%</span>
         </div>
       } @else {
-        <p class="budget-card__no-limit">
+        <p class="text-xs text-paper-dim">
           Потрачено {{ row.spent | ledgerAmount }} — лимит не задан
         </p>
       }
