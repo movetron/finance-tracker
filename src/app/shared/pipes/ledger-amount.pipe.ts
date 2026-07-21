@@ -10,6 +10,6 @@ export class LedgerAmountPipe implements PipeTransform {
 
     if (withSign === 'income') return `+${formatted} ₽`;
     if (withSign === 'expense') return `−${formatted} ₽`;
-    return `${formatted} ₽`;
+    return `${value < 0 ? '−' : ''}${formatted} ₽`;
   }
 }

@@ -1,63 +1,132 @@
-<form class="tx-form" [formGroup]="form" (ngSubmit)="submit()">
-  <div class="tx-form__type">
+<form
+  class="rounded-ledger border border-hairline bg-ink-800 p-6 animate-rise"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+>
+  <div class="mb-5 flex gap-2">
     <button
       type="button"
-      class="type-toggle"
-      [class.is-active]="type() === 'expense'"
+      class="rounded-full border px-4 py-1.5 text-sm transition-colors"
+      [class.border-gold]="type() === 'expense'"
+      [class.text-gold]="type() === 'expense'"
+      [class.border-hairline]="type() !== 'expense'"
+      [class.text-paper-dim]="type() !== 'expense'"
       (click)="setType('expense')"
     >
       Расход
     </button>
     <button
       type="button"
-      class="type-toggle"
-      [class.is-active]="type() === 'income'"
+      class="rounded-full border px-4 py-1.5 text-sm transition-colors"
+      [class.border-gold]="type() === 'income'"
+      [class.text-gold]="type() === 'income'"
+      [class.border-hairline]="type() !== 'income'"
+      [class.text-paper-dim]="type() !== 'income'"
       (click)="setType('income')"
     >
       Доход
     </button>
   </div>
 
-  <div class="tx-form__row">
-    <label class="field">
-      <span class="field__label">Категория</span>
-      <select formControlName="categoryId" class="field__control">
+  <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <label class="flex flex-col gap-1">
+      <span class="text-xs text-paper-dim">Категория</span>
+      <select
+        formControlName="categoryId"
+        class="rounded-md border border-hairline bg-ink-900 px-3 py-2 text-paper focus:border-gold focus:outline-none"
+      >
         <option value="" disabled>Выберите категорию</option>
         @for (category of availableCategories(); track category.id) {
           <option [value]="category.id">{{ category.icon }} {{ category.name }}</option>
         }
       </select>
       @if (submitted && form.controls.categoryId.invalid) {
-        <span class="field__error">Выберите категорию</span>
+        <span class="text-xs text-expense">Выберите категорию</span>
       }
     </label>
 
-    <label class="field field--amount">
-      <span class="field__label">Сумма, ₽</span>
+    <label class="flex flex-col gap-1">
+      <span class="text-xs text-paper-dim">Сумма, ₽</span>
       <input
-        class="field__control amount"
+        class="amount rounded-md border border-hairline bg-ink-900 px-3 py-2 text-paper focus:border-gold focus:outline-none"
         type="number"
         formControlName="amount"
         min="1"
         placeholder="0"
       />
       @if (submitted && form.controls.amount.invalid) {
-        <span class="field__error">Укажите сумму больше 0</span>
+        <span class="text-xs text-expense">Укажите сумму больше 0</span>
       }
     </label>
   </div>
 
-  <div class="tx-form__row">
-    <label class="field">
-      <span class="field__label">Комментарий</span>
-      <input class="field__control" type="text" formControlName="note" placeholder="Необязательно" />
+  @if (form.errors?.['limitExceeded']) {
+    <div class="mb-4 rounded-md border border-expense/50 bg-expense/10 px-3 py-2 text-sm text-expense">
+      Превышен лимит категории: уже потрачено {{ form.errors!['limitExceeded'].spent }} ₽ из
+      {{ form.errors!['limitExceeded'].limit }} ₽. Уменьшите сумму на
+      {{ form.errors!['limitExceeded'].over }} ₽ или выберите другую категорию.
+    </div>
+  }
+
+  <div class="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <label class="flex flex-col gap-1">
+      <span class="text-xs text-paper-dim">Комментарий</span>
+      <input
+        class="rounded-md border border-hairline bg-ink-900 px-3 py-2 text-paper focus:border-gold focus:outline-none"
+        type="text"
+        formControlName="note"
+        placeholder="Необязательно"
+      />
     </label>
 
-    <label class="field">
-      <span class="field__label">Дата</span>
-      <input class="field__control" type="date" formControlName="date" />
+    <label class="flex flex-col gap-1">
+      <span class="text-xs text-paper-dim">Дата</span>
+      <input
+        class="rounded-md border border-hairline bg-ink-900 px-3 py-2 text-paper focus:border-gold focus:outline-none"
+        type="date"
+        formControlName="date"
+      />
     </label>
   </div>
 
-  <button type="submit" class="tx-form__submit">Записать в гроссбух</button>
+  <div class="mb-5">
+    <div class="mb-1.5 flex items-center justify-between">
+      <span class="text-xs text-paper-dim">Теги (необязательно)</span>
+      <button
+        type="button"
+        class="text-xs text-gold hover:underline"
+        (click)="addTag()"
+      >
+        + добавить тег
+      </button>
+    </div>
+
+    <div class="flex flex-col gap-2" formArrayName="tags">
+      @for (tagControl of tags.controls; track $index) {
+        <div class="flex items-center gap-2">
+          <input
+            class="flex-1 rounded-md border border-hairline bg-ink-900 px-3 py-1.5 text-sm text-paper focus:border-gold focus:outline-none"
+            type="text"
+            [formControlName]="$index"
+            placeholder="например: командировка"
+          />
+          <button
+            type="button"
+            class="text-paper-dim hover:text-expense"
+            (click)="removeTag($index)"
+            aria-label="Удалить тег"
+          >
+            ✕
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <button
+    type="submit"
+    class="w-full rounded-md bg-gold px-4 py-2.5 font-medium text-ink-900 transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+  >
+    Записать в гроссбух
+  </button>
 </form>

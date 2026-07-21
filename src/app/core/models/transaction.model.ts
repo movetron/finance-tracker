@@ -16,4 +16,5 @@ export interface Transaction {
   amount: number;
   note: string;
   date: string; // ISO date string (yyyy-MM-dd)
+  tags: string[];
 }
